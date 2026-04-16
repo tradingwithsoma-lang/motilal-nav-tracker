@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Motilal Midcap Live NAV</title>
+  <style>
+    body { font-family: Arial; text-align: center; margin-top: 50px; background:#111; color:#fff; }
+    h1 { font-size: 50px; margin-top:20px; }
+  </style>
+</head>
+<body>
+
+<h2>📊 Live Estimated NAV</h2>
+<h1 id="nav">Loading...</h1>
+
+<script>
+
+const prevNAV = 105.96;
+
+const stocks = [
+["KALYANKJIL.NS",7.44],
+["PAYTM.NS",7.34],
+["PERSISTENT.NS",6.33],
+["ETERNAL.NS",6.22],
+["COFORGE.NS",6.13],
+["BHARTIARTL.NS",5.44],
+["KEI.NS",5.24],
+["ABCAPITAL.NS",5.03],
+["GROWW.NS",4.2],
+["MCX.NS",4.09],
+["BHARTIHEXA.NS",3.64],
+["DIXON.NS",3.53],
+["TIINDIA.NS",3.35],
+["BSE.NS",3.25],
+["SHRIRAMFIN.NS",3.24],
+["PRESTIGE.NS",3.05],
+["BEL.NS",2.81],
+["LTF.NS",2.6],
+["TVSMOTOR.NS",2.34],
+["MAXHEALTH.NS",2.06],
+["POLICYBZR.NS",1.92],
+["ICI.NS",1.41],
+["IDFCFIRSTB.NS",1.33],
+["AXISBANK.NS",1.3],
+["WAAREEENER.NS",1.09],
+["PREMIERENE.NS",1.07],
+["AUBANK.NS",0.57]
+];
+
+async function fetchPrice(ticker) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}`;
+  const res = await fetch(url);
+  const data = await res.json();
+
+  if (!data.chart || !data.chart.result) throw "No data";
+
+  const meta = data.chart.result[0].meta;
+
+  return {
+    price: meta.regularMarketPrice,
+    prev: meta.previousClose
+  };
+}
+
+async function calculateNAV() {
+  let totalReturn = 0;
+
+  for (let stock of stocks) {
+    try {
+      let data = await fetchPrice(stock[0]);
+
+      if (!data.price || !data.prev) continue;
+
+      let change = (data.price - data.prev) / data.prev;
+      totalReturn += change * (stock[1] / 100);
+
+    } catch(e) {
+      console.log("Skipped:", stock[0]);
+    }
+  }
+
+  let nav = prevNAV * (1 + totalReturn);
+  document.getElementById("nav").innerText = nav.toFixed(4);
+}
+
+calculateNAV();
+setInterval(calculateNAV, 60000);
+
+</script>
+
+</body>
+</html>
